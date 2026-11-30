@@ -43,6 +43,8 @@ for file in target.rglob('*'):
             after = after.replace(f"'{origin}/?watch='+activeFilm", "location.origin+'/?watch='+activeFilm")
         if after != before:
             file.write_text(after)
+from apply_updates import apply
+apply(target, origin)
 (target / '.nojekyll').touch()
 videos = {
     'do-adama.mp4': '0ee8927fb18316c238761e11f03d2d42f35a61921775e6073765096770eef943',
@@ -50,4 +52,4 @@ videos = {
 }
 for name, expected in videos.items():
     assert hashlib.sha256((target / 'assets' / name).read_bytes()).hexdigest() == expected, 'Video changed'
-print(f'Built {count + 1} static files for {origin}. Both videos verified unchanged.')
+print(f'Built {sum(p.is_file() for p in target.rglob("*"))} static files for {origin}. Both videos verified unchanged.')
